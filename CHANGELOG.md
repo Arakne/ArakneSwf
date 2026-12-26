@@ -1,3 +1,8 @@
+0.5.4
+-----
+
+- (CLI) Add percent size on `--frame-format` option.
+
 0.5.3
 -----
 

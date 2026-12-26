@@ -6,6 +6,7 @@ require_once __DIR__.'/../../../src/Extractor/Drawer/Converter/DrawableFormater.
 require_once __DIR__.'/../../../src/Extractor/Drawer/Converter/ImageFormat.php';
 require_once __DIR__.'/../../../src/Extractor/Drawer/Converter/ImageResizerInterface.php';
 require_once __DIR__.'/../../../src/Extractor/Drawer/Converter/FitSizeResizer.php';
+require_once __DIR__.'/../../../src/Extractor/Drawer/Converter/ScaleResizer.php';
 
 $options = \Arakne\Swf\Console\ExtractOptions::createFromCli();
 

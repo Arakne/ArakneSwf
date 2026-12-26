@@ -252,6 +252,7 @@ class ExtractOptionsTest extends TestCase
         TestWith(['--frame-format png', [['format' => 'png', 'size' => null, 'options' => []]]]),
         TestWith(['--frame-format gif', [['format' => 'gif', 'size' => null, 'options' => []]]]),
         TestWith(['--frame-format webp@128', [['format' => 'webp', 'size' => ['width' => 128, 'height' => 128], 'options' => []]]]),
+        TestWith(['--frame-format webp@150%', [['format' => 'webp', 'size' => ['scale' => 1.5], 'options' => []]]]),
         TestWith(['--frame-format webp@100x200', [['format' => 'webp', 'size' => ['width' => 100, 'height' => 200], 'options' => []]]]),
         TestWith(['--frame-format svg --frame-format png@128', [['format' => 'svg', 'size' => null, 'options' => []], ['format' => 'png', 'size' => ['width' => 128, 'height' => 128], 'options' => []]]]),
         TestWith([
