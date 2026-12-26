@@ -60,6 +60,9 @@ bin/swf-extract --all-sprites foo.swf --output-filename '{name}.{ext}' foo.swf e
 # Same as above, but export as PNG with maximum size of 128x128 pixels
 bin/swf-extract --all-sprites foo.swf --frame-format png@128 --output-filename '{name}.{ext}' foo.swf export
 
+# Same as above, but with x2 size
+bin/swf-extract --all-sprites foo.swf --frame-format png@200% --output-filename '{name}.{ext}' foo.swf export
+
 # Try to resolve variable defined in ActionScript 2 and export them in JSON format
 bin/swf-extract --variables swf/*.swf export
 ```
