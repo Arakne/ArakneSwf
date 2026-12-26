@@ -1,7 +1,14 @@
-0.5.4
+0.6.1
 -----
 
 - (CLI) Add percent size on `--frame-format` option.
+
+0.6.0
+-----
+
+- (AVM) Handle Add and Sub actions
+- (AVM) Change: Add `classString` on `ScriptObject` constructor and `__toString` method
+- (AVM) Add `TypeUtils` to handle type conversion
 
 0.5.3
 -----
