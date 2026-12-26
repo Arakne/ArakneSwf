@@ -503,6 +503,16 @@ class ConverterTest extends ImageTestCase
             $values[$key] = $value;
         }
 
+        // Normalize delay to 100 tick per seconds
+        if (isset($values['delay'])) {
+            [$count, $perSeconds] = explode('x', $values['delay'], 2);
+
+            if ($perSeconds != 100) {
+                $count = (int) (($count / $perSeconds) * 100);
+                $values['delay'] = $count . 'x100';
+            }
+        }
+
         return $values;
     }
 }

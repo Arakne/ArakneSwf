@@ -24,6 +24,7 @@ use Arakne\Swf\Extractor\Drawer\Converter\AnimationFormater;
 use Arakne\Swf\Extractor\Drawer\Converter\DrawableFormater;
 use Arakne\Swf\Extractor\Drawer\Converter\FitSizeResizer;
 use Arakne\Swf\Extractor\Drawer\Converter\ImageFormat;
+use Arakne\Swf\Extractor\Drawer\Converter\ScaleResizer;
 use InvalidArgumentException;
 
 use function array_map;
@@ -40,6 +41,7 @@ use function range;
 use function realpath;
 use function sprintf;
 use function strtolower;
+use function substr;
 
 /**
  * CLI options for the swf-extract command
@@ -300,12 +302,17 @@ final readonly class ExtractOptions
             $format = ImageFormat::tryFrom($formatName) ?? throw new InvalidArgumentException(sprintf('Invalid value for option --%s: the format %s is not supported', $optionName, $formatName));
 
             if (isset($formatStr[1])) {
-                $size = explode('x', $formatStr[1], 2);
+                if ($formatStr[1][-1] === '%') {
+                    $percent = (float) substr($formatStr[1], 0, -1);
+                    $resizer = new ScaleResizer($percent / 100.0);
+                } else {
+                    $size = explode('x', $formatStr[1], 2);
 
-                $width = max((int) $size[0], 1);
-                $height = max((int) ($size[1] ?? $size[0]), 1);
+                    $width = max((int) $size[0], 1);
+                    $height = max((int) ($size[1] ?? $size[0]), 1);
 
-                $resizer = new FitSizeResizer($width, $height);
+                    $resizer = new FitSizeResizer($width, $height);
+                }
             } else {
                 $resizer = null;
             }

@@ -133,7 +133,8 @@ final readonly class ExtractCommand
                                       - <options> are optional options to apply to the output, separated by ":".
                                       - <filetype> is the type of file to generate (svg, png, gif, webp).
                                           When an animated file is requested, all frames will be exported, even if the --frames option is used.
-                                      - <width> is the width of the output image (optional).
+                                      - <width> is the width of the output image (optional). 
+                                          If the value ends with `%`, a scale factor will be applied (e.g. 200% will double the size). 
                                       - <height> is the height of the output image (optional). 
                                           If only the width is specified, the height will be set to the same value.
                                       Availables options:

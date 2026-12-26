@@ -211,6 +211,7 @@ class ExtractCommandTest extends ImageTestCase
             [
                 __DIR__ . '/../Extractor/Fixtures/1047/65_frames/65-5.png',
                 __DIR__ . '/../Extractor/Fixtures/1047/65_frames/65-5-rsvg.png',
+                __DIR__ . '/../Extractor/Fixtures/1047/65_frames/65-5-rsvg263.png',
                 __DIR__ . '/../Extractor/Fixtures/1047/65_frames/65-5-inkscape12.png',
             ],
             file_get_contents($this->outputDir.'/1047/65_6.png'),

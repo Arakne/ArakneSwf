@@ -33,7 +33,7 @@ final readonly class ScaleResizer implements ImageResizerInterface
         /**
          * The scale factor. Must be greater than 0.0
          */
-        private float $scale,
+        public float $scale,
     ) {
         assert($this->scale > 0.0);
     }
