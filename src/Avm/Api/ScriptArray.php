@@ -70,13 +70,13 @@ class ScriptArray extends ScriptObject
     {
         // Integer or float that is an integer
         if (is_int($offset) || (is_float($offset) && $offset == (int) $offset)) {
-            $index = (int) $offset;
+//            $index = (int) $offset;
+//
+//            if ($index >= count($this->values)) {
+//                $this->setLength($index + 1);
+//            }
 
-            if ($index >= count($this->values)) {
-                $this->setLength($index + 1);
-            }
-
-            $this->values[$index] = $value;
+            $this->values[$offset] = $value;
             return;
         }
 
