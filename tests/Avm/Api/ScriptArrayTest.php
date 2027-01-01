@@ -113,16 +113,19 @@ class ScriptArrayTest extends TestCase
         $a['foo'] = 'bar';
         $a[42] = 'baz';
 
+        $values = [];
+        $values[42] = 'baz';
+
         $this->assertSame(1, $a->length);
-        $this->assertSame('{"42":"baz","foo":"bar"}', json_encode($a));
+        $this->assertSame(json_encode($values + ['foo' => 'bar']), json_encode($a));
 
         unset($a['foo']);
         $this->assertSame(1, $a->length);
-        $this->assertSame('{"42":"baz"}', json_encode($a));
+        $this->assertSame(json_encode($values), json_encode($a));
 
         unset($a[42]);
         $this->assertSame(1, $a->length);
-        $this->assertSame('{"42":null}', json_encode($a));
+        $this->assertSame(json_encode([42 => null]), json_encode($a));
     }
 
     #[Test]

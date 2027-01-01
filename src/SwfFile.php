@@ -22,6 +22,7 @@ namespace Arakne\Swf;
 
 use Arakne\Swf\Avm\Processor;
 use Arakne\Swf\Avm\State;
+use Arakne\Swf\Avm\TypeUtils;
 use Arakne\Swf\Error\Errors;
 use Arakne\Swf\Extractor\Image\ImageBitsDefinition;
 use Arakne\Swf\Extractor\Image\JpegImageDefinition;
@@ -224,13 +225,14 @@ final class SwfFile
      *
      * @param State|null $state The initial state. If null, a new state is created.
      * @param Processor|null $processor The execution processor. If null, a new processor is created with default settings.
+     * @param bool $convertScriptObjectToArray If true, will convert ScriptObject instances to associative array
      *
      * @return array<string, mixed>
      * @throws ParserExceptionInterface
      */
-    public function variables(?State $state = null, ?Processor $processor = null): array
+    public function variables(?State $state = null, ?Processor $processor = null, bool $convertScriptObjectToArray = false): array
     {
-        return $this->execute($state, $processor)->variables;
+        return TypeUtils::toPhp($this->execute($state, $processor)->variables, $convertScriptObjectToArray);
     }
 
     /**

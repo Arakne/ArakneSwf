@@ -8,6 +8,7 @@ use Arakne\Swf\Extractor\Drawer\Converter\ImageResizerInterface;
 use Arakne\Swf\Extractor\SwfExtractor;
 use Arakne\Swf\SwfFile;
 use Arakne\Tests\Swf\Extractor\ImageTestCase;
+use Exception;
 use PHPUnit\Framework\Attributes\Test;
 use SimpleXMLElement;
 
@@ -19,6 +20,7 @@ use function fwrite;
 use function getimagesizefromstring;
 use function proc_close;
 use function proc_open;
+use function sprintf;
 use function stream_get_contents;
 use function strlen;
 use function strtolower;
@@ -484,8 +486,14 @@ class ConverterTest extends ImageTestCase
         fwrite($pipes[0], $img);
         fclose($pipes[0]);
         $output = stream_get_contents($pipes[1]);
+        $error = stream_get_contents($pipes[2]);
         fclose($pipes[1]);
-        proc_close($proc);
+        fclose($pipes[2]);
+        $status = proc_close($proc);
+
+        if ($status !== 0) {
+            throw new Exception(sprintf('Execution of identify return status %d with message %s', $status, $error));
+        }
 
         $values = [];
 

@@ -2,7 +2,9 @@
 
 namespace Arakne\Swf\Avm;
 
+use Arakne\Swf\Avm\Api\ScriptArray;
 use Arakne\Swf\Avm\Api\ScriptObject;
+use Arakne\Swf\Avm\Api\ScriptString;
 use Stringable;
 
 use function array_map;
@@ -12,8 +14,11 @@ use function is_bool;
 use function is_float;
 use function is_int;
 use function is_nan;
+use function is_null;
 use function is_numeric;
 use function is_scalar;
+use function is_string;
+use function iterator_to_array;
 
 /**
  * Utilities for type conversion
@@ -62,7 +67,8 @@ final class TypeUtils
             is_float($value) && is_nan($value) => 'NaN',
             $value === INF => 'Infinity',
             $value === -INF => '-Infinity',
-            is_scalar($value) => (string) $value,
+            $value === 0.0 => '0',
+            is_scalar($value), $value instanceof ScriptString => (string) $value,
             is_array($value) && array_is_list($value) => implode(',', array_map(self::toString(...), $value)),
             default => (string) self::toPrimitive($value),
         };
@@ -85,5 +91,99 @@ final class TypeUtils
         $value = self::toPrimitive($value);
 
         return is_numeric($value) ? (float) $value : NAN;
+    }
+
+    /**
+     * Convert the value to a boolean
+     *
+     * Note: this is the SWF7 algorithm, on previous versions,
+     * the string value is converted to number before converting to boolean,
+     * instead of checking its length.
+     */
+    public static function toBoolean(mixed $value): bool
+    {
+        if (is_bool($value)) {
+            return $value;
+        }
+
+        if (is_int($value)) {
+            return (bool) $value;
+        }
+
+        if (is_float($value)) {
+            return !is_nan($value) && (bool) $value;
+        }
+
+        if (is_string($value) || $value instanceof ScriptString) {
+            return (string) $value !== '';
+        }
+
+        if (is_object($value) || is_array($value)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Convert plain PHP value to there corresponding AVM1 value
+     *
+     * @param mixed $value
+     * @return mixed
+     */
+    public static function toScript(mixed $value): mixed
+    {
+        if (is_string($value)) {
+            return new ScriptString($value);
+        }
+
+        if (is_array($value)) {
+            if (array_is_list($value)) {
+                return ScriptArray::fromArray($value);
+            } else {
+                return new ScriptObject($value);
+            }
+        }
+
+        return $value;
+    }
+
+    /**
+     * Convert internal AVM1 value representation to plain PHP
+     *
+     * @param mixed $value AVM1 internal value to convert
+     * @param bool $convertScriptObjectToArray If true, will convert ScriptObject instances to associative array
+     *
+     * @return mixed
+     */
+    public static function toPhp(mixed $value, bool $convertScriptObjectToArray = false): mixed
+    {
+        if (is_scalar($value) || $value === null) {
+            return $value;
+        }
+
+        if ($value instanceof ScriptString) {
+            return (string) $value;
+        }
+
+        if ($value instanceof ScriptArray) {
+            $value = $value->jsonSerialize();
+        }
+
+        if ($value instanceof ScriptObject && $convertScriptObjectToArray) {
+            $value = $value->jsonSerialize();
+        }
+
+        if (is_array($value)) {
+            $normalized = [];
+
+            foreach ($value as $key => $item) {
+                $normalized[$key] = self::toPhp($item, $convertScriptObjectToArray);
+            }
+
+            return $normalized;
+        }
+
+        return $value;
     }
 }

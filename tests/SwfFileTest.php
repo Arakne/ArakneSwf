@@ -4,6 +4,7 @@ namespace Arakne\Tests\Swf;
 
 use Arakne\Swf\Avm\Api\ScriptArray;
 use Arakne\Swf\Avm\Api\ScriptObject;
+use Arakne\Swf\Avm\Api\ScriptString;
 use Arakne\Swf\Error\Errors;
 use Arakne\Swf\Extractor\Sprite\SpriteDefinition;
 use Arakne\Swf\Parser\Error\ParserExtraDataException;
@@ -30,6 +31,15 @@ use function var_dump;
 
 class SwfFileTest extends TestCase
 {
+    #[Test]
+    #[DataProvider('provideVariables')]
+    public function variable(string $file, array $expected)
+    {
+        $swf = new SwfFile($file);
+
+        $this->assertEquals($expected, $swf->variables());
+    }
+
     public static function provideVariables()
     {
         return [
@@ -40,7 +50,7 @@ class SwfFileTest extends TestCase
                         'a' => 1,
                         'b' => false,
                     ]),
-                    'arr' => new ScriptArray(1, 2),
+                    'arr' => [1, 2],
                     'inlined_object' => new ScriptObject([
                         'd' => 'hello',
                         'c' => 1.3,
@@ -82,12 +92,25 @@ class SwfFileTest extends TestCase
     }
 
     #[Test]
-    #[DataProvider('provideVariables')]
-    public function variable(string $file, array $expected)
+    public function variableWithConvertObjectToArray()
     {
-        $swf = new SwfFile($file);
+        $swf = new SwfFile(__DIR__.'/Fixtures/objects.swf');
 
-        $this->assertEquals($expected, $swf->variables());
+        $this->assertSame([
+            'bag' => [
+                'a' => 1,
+                'b' => false,
+            ],
+            'arr' => [1, 2],
+            'inlined_object' => [
+                'd' => 'hello',
+                'c' => 1.3,
+            ],
+            'inlined_array' => [1, 2, 3],
+            'get_member' => 1,
+            'array_access' => 2,
+            'get_member_str' => false,
+        ], $swf->variables(convertScriptObjectToArray: true));
     }
 
     #[Test]
@@ -100,8 +123,8 @@ class SwfFileTest extends TestCase
         $this->assertCount(1701, $state->constants);
 
         $this->assertSame(801, $state->variables['VERSION']);
-        $this->assertSame('Menu du chat', $state->variables['CHAT_MENU']);
-        $this->assertSame('FR,0', $state->variables['C']['DEFAULT_COMMUNITY']);
+        $this->assertEquals(new ScriptString('Menu du chat'), $state->variables['CHAT_MENU']);
+        $this->assertEquals(new ScriptString('FR,0'), $state->variables['C']['DEFAULT_COMMUNITY']);
         $this->assertSame(180000.0, $state->variables['C']['DELAY_RECO_START']);
 
         $this->assertSame('44fada8d52329bcd9dddb9259c305897', md5(json_encode($state->variables)));

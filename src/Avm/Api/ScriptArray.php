@@ -25,7 +25,6 @@ use Override;
 use Traversable;
 
 use function array_fill;
-use function array_map;
 use function count;
 use function is_float;
 use function is_int;
@@ -71,7 +70,13 @@ class ScriptArray extends ScriptObject
     {
         // Integer or float that is an integer
         if (is_int($offset) || (is_float($offset) && $offset == (int) $offset)) {
-            $this->values[(int) $offset] = $value;
+//            $index = (int) $offset;
+//
+//            if ($index >= count($this->values)) {
+//                $this->setLength($index + 1);
+//            }
+
+            $this->values[$offset] = $value;
             return;
         }
 
@@ -146,5 +151,19 @@ class ScriptArray extends ScriptObject
         for ($i = $currentLength; $i < $length; $i++) {
             $this->values[] = null;
         }
+    }
+
+    /**
+     * Create a new ScriptArray from an array
+     *
+     * @param list<mixed> $values
+     * @return self
+     */
+    public static function fromArray(array $values): self
+    {
+        $arr = new self();
+        $arr->values = $values;
+
+        return $arr;
     }
 }

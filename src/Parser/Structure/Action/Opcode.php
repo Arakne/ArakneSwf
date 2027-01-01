@@ -114,7 +114,7 @@ enum Opcode: int
     case ActionTypeOf = 0x44;
     case ActionAdd2 = 0x47; // Math actions
     case ActionLess2 = 0x48;
-    case ActionModule = 0x3f;
+    case ActionModulo = 0x3f;
     case ActionBitAnd = 0x60; // Stack operator actions
     case ActionBitLShift = 0x63;
     case ActionBitOr = 0x61;
