@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace Arakne\Swf\Avm;
 
+use Arakne\Swf\Parser\Structure\Action\ActionRecord;
+
 /**
  * Store the current state of the AVM.
  */
@@ -47,9 +49,54 @@ final class State
     public array $variables = [];
 
     /**
+     * Registers
+     *
+     * By default, 4 registers are present.
+     * In the DefineFunction2 context, up to 256 registers can be defined.
+     *
+     * @var list<mixed>
+     */
+    public array $registers = [null, null, null, null];
+
+    /**
      * Global functions.
      *
      * @var array<string, callable>
      */
     public array $functions = [];
+
+    /**
+     * Executed actions, indexed by there offsets
+     *
+     * @var array<int, ActionRecord>
+     */
+    public array $actions = [];
+
+    /**
+     * Offset (in bytes) of the instruction to execute
+     *
+     * @var int
+     */
+    public int $instructionOffset = 0;
+
+    /**
+     * The return value of the execution.
+     * Will be filled by the ActionReturn p-code
+     */
+    public mixed $return = null;
+
+    public function __construct(
+        public readonly ?State $parent = null,
+    ) {}
+
+    public function root(): State
+    {
+        $state = $this;
+
+        while ($state->parent !== null) {
+            $state = $state->parent;
+        }
+
+        return $state;
+    }
 }

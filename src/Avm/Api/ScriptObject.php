@@ -49,12 +49,12 @@ class ScriptObject implements ArrayAccess, JsonSerializable, IteratorAggregate, 
         protected array $properties = [],
 
         /**
-         * @var array<array-key, Closure():mixed>
+         * @var array<array-key, (Closure():mixed)|ScriptFunction>
          */
         protected array $getters = [],
 
         /**
-         * @var array<array-key, Closure(mixed):void>
+         * @var array<array-key, (Closure(mixed):void)|ScriptFunction>
          */
         protected array $setters = [],
 
@@ -71,12 +71,12 @@ class ScriptObject implements ArrayAccess, JsonSerializable, IteratorAggregate, 
      * The method will return false if the property is invalid.
      *
      * @param string $name The new property name. If already exists, it will be overwritten.
-     * @param Closure():mixed $getter The getter closure.
-     * @param (Closure(mixed):void)|null $setter The setter closure. Takes the new value as argument. If not provided, the property will be read-only.
+     * @param (Closure():mixed)|ScriptFunction $getter The getter closure.
+     * @param (Closure(mixed):void)|ScriptFunction|null $setter The setter closure. Takes the new value as argument. If not provided, the property will be read-only.
      *
      * @return bool true if the property was added, false on failure.
      */
-    public function addProperty(string $name, Closure $getter, ?Closure $setter = null): bool
+    public function addProperty(string $name, Closure|ScriptFunction $getter, Closure|ScriptFunction|null $setter = null): bool
     {
         if ($name === '') {
             return false;

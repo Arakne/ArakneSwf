@@ -80,6 +80,26 @@ class ScriptArrayTest extends TestCase
     }
 
     #[Test]
+    public function writingBeyondLengthExtendsArray(): void
+    {
+        $a = new ScriptArray();
+        $a[14] = 128;
+        $a[30] = 448;
+
+        $this->assertSame(31, $a->length);
+        $this->assertNull($a[0]);
+        $this->assertSame(128, $a[14]);
+        $this->assertNull($a[29]);
+        $this->assertSame(448, $a[30]);
+
+        $a->length = 15;
+
+        $this->assertSame(15, $a->length);
+        $this->assertSame(128, $a[14]);
+        $this->assertNull($a[30]);
+    }
+
+    #[Test]
     public function unsetShouldNotModifyLength()
     {
         $a = new ScriptArray(1, 2, 3);
@@ -113,16 +133,19 @@ class ScriptArrayTest extends TestCase
         $a['foo'] = 'bar';
         $a[42] = 'baz';
 
-        $this->assertSame(1, $a->length);
-        $this->assertSame('{"42":"baz","foo":"bar"}', json_encode($a));
+        $values = array_fill(0, 43, null);
+        $values[42] = 'baz';
+
+        $this->assertSame(43, $a->length);
+        $this->assertSame(json_encode($values + ['foo' => 'bar']), json_encode($a));
 
         unset($a['foo']);
-        $this->assertSame(1, $a->length);
-        $this->assertSame('{"42":"baz"}', json_encode($a));
+        $this->assertSame(43, $a->length);
+        $this->assertSame(json_encode($values), json_encode($a));
 
         unset($a[42]);
-        $this->assertSame(1, $a->length);
-        $this->assertSame('{"42":null}', json_encode($a));
+        $this->assertSame(43, $a->length);
+        $this->assertSame(json_encode(array_fill(0, 43, null)), json_encode($a));
     }
 
     #[Test]

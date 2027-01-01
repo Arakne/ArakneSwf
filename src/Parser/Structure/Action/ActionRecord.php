@@ -29,14 +29,27 @@ use function sprintf;
 
 final readonly class ActionRecord
 {
+    /**
+     * Full size of the record in bytes.
+     *
+     * @var positive-int
+     */
+    public int $size;
+
     public function __construct(
         /** @var non-negative-int */
         public int $offset,
         public Opcode $opcode,
-        /** @var non-negative-int */
+        /**
+         * Length of the data part only.
+         *
+         * @var non-negative-int
+         */
         public int $length,
         public mixed $data,
-    ) {}
+    ) {
+        $this->size = ($this->opcode->value >= 0x80 ? 3 : 1) + $this->length;
+    }
 
     /**
      * Read action record until the end of the current action block.
